@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { MediaItem, Episode } from '../types';
 import { MEDIA_DATA } from '../data/movies';
-import { ContentLockerModal } from './ContentLockerModal';
 import { PlayerLoadingScreen } from './PlayerLoadingScreen';
 
 interface WatchViewProps {
@@ -49,8 +48,6 @@ export const WatchView: React.FC<WatchViewProps> = ({
     item.episodes && item.episodes.length > 0 ? item.episodes[0].season || 1 : 1
   );
 
-  const [showLockerModal, setShowLockerModal] = useState(false);
-  const [hasTriggeredLocker, setHasTriggeredLocker] = useState(false);
   const [isPlayerLoading, setIsPlayerLoading] = useState(false);
 
   const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,7 +61,6 @@ export const WatchView: React.FC<WatchViewProps> = ({
     setCurrentTime(0);
     setIsPlaying(true);
     setIsPlayerLoading(true);
-    setShowLockerModal(false);
 
     if (loadingTimerRef.current) {
       clearTimeout(loadingTimerRef.current);
@@ -73,8 +69,6 @@ export const WatchView: React.FC<WatchViewProps> = ({
     // 3-second loading animation when start is clicked
     loadingTimerRef.current = setTimeout(() => {
       setIsPlayerLoading(false);
-      setShowLockerModal(true);
-      setHasTriggeredLocker(true);
     }, 3000);
   };
 
@@ -87,8 +81,6 @@ export const WatchView: React.FC<WatchViewProps> = ({
     setCurrentTime(0);
     setIsPlaying(false);
     setIsPlayerLoading(false);
-    setShowLockerModal(false);
-    setHasTriggeredLocker(false);
 
     if (loadingTimerRef.current) {
       clearTimeout(loadingTimerRef.current);
@@ -301,8 +293,7 @@ export const WatchView: React.FC<WatchViewProps> = ({
   };
 
   const handleDownload = () => {
-    setDownloadToast(`Complete the offer to unlock download for "${item.title}"...`);
-    setShowLockerModal(true);
+    setDownloadToast(`Preparing download for "${item.title}"...`);
     setTimeout(() => setDownloadToast(null), 3500);
   };
 
@@ -813,13 +804,6 @@ export const WatchView: React.FC<WatchViewProps> = ({
           <p>© 2026 FLIXZEN. All rights reserved.</p>
         </div>
       </main>
-
-      {/* Real Content Locker Modal */}
-      <ContentLockerModal
-        isOpen={showLockerModal}
-        targetUrl="https://saveapp.space/cl/i/l7v3wd"
-        onClose={() => setShowLockerModal(false)}
-      />
     </div>
   );
 };
